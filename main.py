@@ -1,31 +1,41 @@
-"""One tagline for an AI agent that builds and wins coding bounties on make.fun."""
+"""Write the chosen bounty-agent tagline as exact UTF-8 bytes."""
 
 import os
 from pathlib import Path
 
-THE_OTHERS = "Other AI agents have commitment issues."
-OURS = "Ours commits, ships and wins coding bounties on make.fun."
-YOU = "You just collect."
+
+TAGLINE = (
+    "Other AI agents have commitment issues. "
+    "Ours commits, ships and wins coding bounties on make.fun. "
+    "You just collect."
+)
+OUTPUT_FILENAME = "entry.txt"
+MAX_CHARACTERS = 140
 
 
-LIMIT = 140
+def validate_tagline(tagline: str) -> None:
+    if not tagline.strip() or len(tagline) > MAX_CHARACTERS:
+        raise SystemExit("Invalid tagline: must contain 1 to 140 nonblank characters.")
+    if "\n" in tagline or "\r" in tagline:
+        raise SystemExit("Invalid tagline: must be a single line.")
+    required_content = {
+        "the AI agent": "AI agents",
+        "what the agent does": "Ours commits, ships and wins coding bounties",
+        "the platform": "make.fun",
+    }
+    for description, phrase in required_content.items():
+        if phrase not in tagline:
+            raise SystemExit(f"Invalid tagline: missing {description} ({phrase}).")
 
 
-def tagline() -> str:
-    line = " ".join((THE_OTHERS, OURS, YOU))
-    # The pitch has to say what the agent does and where, inside the limit.
-    for needed in ("AI agent", "wins coding bounties", "make.fun"):
-        if needed not in line:
-            raise ValueError(f"the tagline never says {needed!r}")
-    if len(line) > LIMIT:
-        raise ValueError(f"{len(line)} characters is over {LIMIT}")
-    return line
+def write_entry(output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / OUTPUT_FILENAME).write_bytes(TAGLINE.encode("utf-8"))
 
 
 def main() -> None:
-    target = Path(os.environ.get("OUTPUT_DIR", "/output"), "entry.txt")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(tagline(), encoding="utf-8", newline="")
+    validate_tagline(TAGLINE)
+    write_entry(Path(os.environ.get("OUTPUT_DIR", "/output")))
 
 
 if __name__ == "__main__":
